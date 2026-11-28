@@ -484,13 +484,8 @@ diagnostics.failure("constance-account.rejected_2", rejectedError1);})));
 
   if (!adapter.state.billingAccountLinked) {
     for (const [purpose, name] of [["reset", "Forgot password?"], ["verify", "Resend verification email"]] as const) {
-      new Setting(section).setName(name).addButton(button => button.setButtonText("Send email").onClick(async () => {
-        try {
-          const response = await requestUrl({ url: `${CONSTANCE_API}/auth/recovery`, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: adapter.state.billingEmail.trim(), purpose }), throw: false });
-          if (response.status !== 202) throw new Error("Email could not be requested. Try again.");
-          new Notice("If eligible, an email has been queued. Check your inbox and spam.");
-        } catch (error) { diagnostics.failure("constance-account.recovery", error); }
-      }));
+      new Setting(section).setName(name).addButton(button => button.setButtonText("Send email")
+        .onClick(() => requestRecoveryEmail(adapter.state.billingEmail, purpose)));
     }
   }
 
@@ -508,6 +503,29 @@ diagnostics.failure("constance-account.rejected_2", rejectedError1);})));
     }
   });
   queueMicrotask(() => applySettingsLayout(containerEl, adapter.appId, adapter.appVersion));
+}
+
+export async function requestRecoveryEmail(rawEmail: string, purpose: "reset" | "verify"): Promise<void> {
+  const email = rawEmail.trim();
+  if (!email) {
+    new Notice("Enter your email address first.");
+    return;
+  }
+
+  try {
+    const response = await requestUrl({
+      url: `${CONSTANCE_API}/auth/recovery`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, purpose }),
+      throw: false,
+    });
+    if (response.status !== 202) throw new Error(`Recovery request failed with status ${response.status}.`);
+    new Notice("If eligible, an email has been queued. Check your inbox and spam.");
+  } catch (error) {
+    diagnostics.failure("constance-account.recovery", error);
+    new Notice("Email could not be requested. Try again.");
+  }
 }
 
 /** A single welcome with an actionable setup link; account guidance stays in settings until connected. */

@@ -288,8 +288,10 @@ diagnosticStage30();
 new Setting(containerEl)
       .setName("OpenRouter API key")
       .setDesc("Optional. Enter your OpenRouter API key, or leave blank to use the included AI connection.")
-      .addText((text) => text
-        .setPlaceholder("sk-...")
+      .addText((text) => {
+        text.inputEl.type = "password";
+        text.inputEl.autocomplete = "off";
+        return text.setPlaceholder("sk-...")
         .setValue(this.plugin.settings.openAiApiKey)
         .onChange(async (value) => {
 return diagnostics.guard("settings-tab.control_13", async () => {
@@ -302,7 +304,8 @@ try {
 } catch (diagnosticError47) { diagnostics?.failure?.("control.openrouter_api_key.onChange", diagnosticError47); throw diagnosticError47; } finally { diagnosticEnd47(); }
 
 });
-}));
+});
+      });
 diagnosticStage31();
 
 

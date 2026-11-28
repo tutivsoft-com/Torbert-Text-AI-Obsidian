@@ -108,7 +108,26 @@ export const cleanupMarkdownStructure = (text: string): string => {
     .trim();
 };
 
-export const extractActionItems = (text: string): string[] => {
+// Match the generated checklist and leave nearby headings and prose intact.
+const actionItemsSection = /^## Action Items[ \t]*(?:\r?\n|(?![\s\S]))(?:[ \t]*\r?\n|[ \t]*[-*+][ \t]+\[[ xX]\](?:[ \t]+[^\r\n]*)?(?:\r?\n|(?![\s\S])))*/im;
+
+function maskFencedCode(text: string): { searchable: string; unclosedFenceStart?: number } {
+  let fence: { marker: string; offset: number } | undefined;
+  const searchable = text.replace(/^[^\r\n]+/gm, (line, offset: number) => {
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      if (marker?.[1].startsWith(fence.marker) && !marker[2].trim()) fence = undefined;
+    } else {
+      if (!marker || (marker[1][0] === "`" && marker[2].includes("`"))) return line;
+      fence = { marker: marker[1], offset };
+    }
+    // Preserve offsets and keep fenced lines from matching checklist syntax.
+    return "\0".repeat(line.length);
+  });
+  return { searchable, unclosedFenceStart: fence?.offset };
+}
+
+const extractUnfencedActionItems = (text: string): string[] => {
   const actionPatterns = [
     /\b(todo|to-do|follow up|follow-up|action|next step|deadline|due|call|email|send|schedule|review|fix|ship|pay|renew)\b/i,
     /@\w+/,
@@ -117,7 +136,7 @@ export const extractActionItems = (text: string): string[] => {
   ];
 
   return [...new Set(text
-    .replace(/^## Action Items\s*\n+[\s\S]*?(?=\n#{1,6}\s|\s*$)/im, "")
+    .replace(actionItemsSection, "")
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line && !/^[-*+]\s+\[[xX]\]/.test(line) && (/^[-*+]\s+\[ \]/.test(line) || actionPatterns.some((pattern) => pattern.test(line))))
@@ -125,20 +144,36 @@ export const extractActionItems = (text: string): string[] => {
     .map((line) => `- [ ] ${line}`))];
 };
 
-export const applyActionItemsSection = (text: string): { newText: string; count: number } => {
-  const actionItems = extractActionItems(text);
-  if (!actionItems.length) return { newText: text, count: 0 };
-  const section = `## Action Items\n\n${actionItems.join("\n")}`;
+export const extractActionItems = (text: string): string[] => extractUnfencedActionItems(maskFencedCode(text).searchable);
 
-  if (/^## Action Items\s*$/im.test(text)) {
+export const applyActionItemsSection = (text: string): { newText: string; count: number } => {
+  const { searchable, unclosedFenceStart } = maskFencedCode(text);
+  const actionItems = extractUnfencedActionItems(searchable);
+  if (!actionItems.length) return { newText: text, count: 0 };
+  const newline = text.match(/\r?\n/)?.[0] ?? "\n";
+  const section = ["## Action Items", "", ...actionItems, ""].join(newline);
+  const existing = actionItemsSection.exec(searchable);
+
+  if (existing) {
+    const start = existing.index;
+    const nextSection = text.slice(start + existing[0].length);
     return {
-      newText: text.replace(/^## Action Items\s*\n+[\s\S]*?(?=\n#{1,6}\s|\s*$)/im, `${section}\n\n`),
+      newText: text.slice(0, start) + section + (nextSection ? newline + nextSection : ""),
+      count: actionItems.length,
+    };
+  }
+
+  if (unclosedFenceStart !== undefined) {
+    const beforeFence = text.slice(0, unclosedFenceStart);
+    const separator = beforeFence.endsWith(newline + newline) ? "" : newline;
+    return {
+      newText: beforeFence + separator + section + newline + text.slice(unclosedFenceStart),
       count: actionItems.length,
     };
   }
 
   return {
-    newText: `${text.replace(/\s+$/g, "")}\n\n${section}\n`,
+    newText: text.trimEnd() + newline + newline + section,
     count: actionItems.length,
   };
 };
