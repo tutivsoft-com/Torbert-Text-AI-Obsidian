@@ -20,7 +20,9 @@ Account requests send authentication and billing information to Constance. Passw
 
 Uncertain older billing records are retained and are never replayed as new v2 charges. Connect the original account and contact support if an earlier operation needs recovery.
 
-## Version 5.8.88
+## Release 5.8.88
+
+Improves checklist behavior and account settings feedback. [Release on GitHub](https://github.com/tutivsoft-com/Torbert-Text-AI-Obsidian/releases/tag/5.8.88).
 
 Extract Actions preserves fenced code examples and keeps the generated checklist in the editable Markdown.
 
