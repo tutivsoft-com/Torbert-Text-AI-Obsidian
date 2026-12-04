@@ -3,7 +3,7 @@ import { selectedFiles, markdownFile, registerSelectionAction } from "./selectio
 import { diagnostics } from "./diagnostics";
 import { showAccountWelcome } from "./constance-account";
 import { Modal, Notice, Plugin, TFile, TFolder, type App, type Editor, type Menu, type MenuItem } from "obsidian";
-import { classifyFolderFromContent, collectAiUsageDuring, parseOpenAiApiKey, rewriteWithOpenAi, sanitizeFolderName, type AiUsageSummary } from "./ai";
+import { classifyFolderFromContent, collectAiUsageDuring, rewriteWithOpenAi, sanitizeFolderName, type AiUsageSummary } from "./ai";
 import { isWeakTitle, noteSimilarity, parseFolderList } from "./feature-utils";
 import { FileLogger } from "./logger";
 import { checkCharactersAvailable, generateEventId, retryPendingSpendEvents, resumePendingCheckout, resumePendingPaddleCheckout, spendConstanceCredits, syncPurchasedCharactersFromConstance } from "./billing";
@@ -1527,7 +1527,8 @@ try {
     this.settings.customPromptPresets = this.settings.customPromptPresets || DEFAULT_SETTINGS.customPromptPresets;
     this.settings.folderClassificationFolders = this.settings.folderClassificationFolders || DEFAULT_SETTINGS.folderClassificationFolders;
     this.settings.largeContentOpenAiModel = this.settings.largeContentOpenAiModel || DEFAULT_SETTINGS.largeContentOpenAiModel;
-    this.settings.openAiApiBase = this.settings.openAiApiBase || DEFAULT_SETTINGS.openAiApiBase;
+    // Remove retired personal-key and endpoint preferences.
+    for (const field of ["openAiApiKey", "openAiApiBase"]) delete (this.settings as unknown as Record<string, unknown>)[field];
     this.settings.constanceDeviceId = this.settings.constanceDeviceId || "";
     this.settings.billingEmail = this.settings.billingEmail || "";
     this.settings.billingAccessToken = typeof this.settings.billingAccessToken === "string" ? this.settings.billingAccessToken : "";

@@ -2,6 +2,10 @@
 
 Apply the existing text transformations and AI writing commands to selected text or notes.
 
+## Preparing version 5.8.94
+
+Uses the owner-funded OpenRouter connection for all AI actions and improves error reporting. Local build and tests passed. Community publication is pending.
+
 ## Use
 
 Install or update the plugin through Obsidian Community plugins, enable it, and open its settings. Use the existing plugin commands for the selected note, text or files. Existing preferences and local recovery records are retained.
@@ -16,11 +20,11 @@ New purchases use Paddle and USD. Existing historical purchases retain their ori
 
 ## Privacy and recovery
 
-Account requests send authentication and billing information to Constance. Passwords are not saved. Session credentials and recovery state are kept in local plugin settings. Billing requests do not contain note or image contents. Requested AI actions send the selected input directly to the existing AI service. Basic app usage events use the existing analytics service without note contents. The local diagnostic buffer is separate from automatic startup and plugin error reports sent to Datadog. Reports include the plugin version, platform, error details and recent action names. Credentials are redacted; details from a failed operation can include file paths or content.
+Account requests send authentication and billing information to Constance. Passwords are not saved. Session credentials and recovery state are kept in local plugin settings. Billing requests do not contain note or image contents. Requested AI actions send the selected input directly to OpenRouter using the owner-funded connection. Saved personal keys and endpoint overrides are ignored. Basic app usage events use the existing analytics service without note contents. The local diagnostic buffer is separate from automatic startup and plugin error reports sent to Datadog. Reports include the plugin version, platform, error details and recent action names. Credentials are redacted; details from a failed operation can include file paths or content.
 
 Uncertain older billing records are retained and are never replayed as new v2 charges. Connect the original account and contact support if an earlier operation needs recovery.
 
-## Release 5.8.88
+## Earlier release 5.8.88
 
 Improves checklist behavior and account settings feedback. [Release on GitHub](https://github.com/tutivsoft-com/Torbert-Text-AI-Obsidian/releases/tag/5.8.88).
 

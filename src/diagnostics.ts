@@ -3,6 +3,9 @@ type Sink = { breadcrumb?(event: string): void; info(event: string, detail?: unk
 let sink: Sink | undefined;
 let enabled: () => boolean = () => false;
 let span = 0;
+// Keep the first report as one error passes through nested stages.
+let reportedErrors = new WeakSet<object>();
+let unhandledErrors = new WeakSet<object>();
 const repetitions = new Map<string, { at: number; count: number }>();
 const noop = (): void => {};
 // Setting.then is a fluent builder. Only actual Promise objects are asynchronous work.
@@ -14,14 +17,18 @@ function isError(value: unknown): value is Error {
 }
 function report(stage: string, error: unknown): void {
   try {
+    const identity = error !== null && (typeof error === "object" || typeof error === "function") ? error as object : undefined;
+    const reported = stage === "runtime.unhandled_rejection" ? unhandledErrors : reportedErrors;
+    if (identity && reported.has(identity)) return;
     const failure = isError(error) ? error : new Error(String(error));
     if (!isError(error)) Object.defineProperty(failure, "cause", { value: error, configurable: true });
     if (sink) sink.error(stage + '.failed', failure);
     else console.error('[Plugin diagnostics] ' + stage + '.failed', failure);
+    if (identity) reported.add(identity);
   } catch { /* A broken logger must not change operation recovery or cleanup. */ }
 }
 export const diagnostics = {
-  attach(target: Sink, isEnabled: () => boolean): void { sink = target; enabled = isEnabled; repetitions.clear(); },
+  attach(target: Sink, isEnabled: () => boolean): void { sink = target; enabled = isEnabled; repetitions.clear(); reportedErrors = new WeakSet<object>(); unhandledErrors = new WeakSet<object>(); },
   detach(target: Sink): void { if (sink === target) { sink = undefined; enabled = () => false; } },
   start(stage: string): () => void {
     try {

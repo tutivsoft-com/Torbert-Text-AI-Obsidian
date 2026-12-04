@@ -11,8 +11,6 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   showContextMenuSubmenu: true,
   enableLogging: false,
   enableTracking: false,
-  openAiApiKey: "",
-  openAiApiBase: "https://openrouter.ai/api/v1",
   openAiModel: "~openai/gpt-luna-latest",
   largeContentOpenAiModel: "~openai/gpt-luna-latest",
   highlightKeywords: "",

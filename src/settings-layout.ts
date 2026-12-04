@@ -3,7 +3,7 @@ const keySettings: Record<string, string[]> = {
   "culebra-ai-spell-correct": ["Review before applying"],
   "denali-ai-file-renamer-front-matter": ["Rename new notes automatically", "Review before applying"],
   "garda-handwriting-text-ocr": ["AI connection"],
-  "torbert-text-ai-obsidian": ["Review before applying", "AI classification folders", "Custom prompt presets", "OpenRouter API key"],
+  "torbert-text-ai-obsidian": ["Review before applying", "AI classification folders", "Custom prompt presets"],
   "kairo-quick-capture": ["Destination mode", "Automatic delivery"],
   "cairn-vault-linter": ["Review repairs before applying", "Ignored folders"],
   "tundra-frontmatter-wrangler": ["Existing AI properties", "Review before applying"],

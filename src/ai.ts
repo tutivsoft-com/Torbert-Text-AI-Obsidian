@@ -1,16 +1,8 @@
 import { diagnostics } from "./diagnostics";
 import type { PluginSettings } from "./types";
 
-// --- Pattern B remote key manifest (TutivSoft.OpenAiKeyManifest port) ---
-// Fetches this app's own encrypted OpenRouter key from a GitHub-hosted manifest as a
-// fallback when no manual "OpenRouter API key" setting is configured. Same algorithm as
-// the C# reference (desktop-app-Windows-Kest-LLM-Chat-AI/.../RemoteOpenAiKeyManifest.cs),
-// the verified Python port (tool-python-openrouter-manifest-crypto), and the earlier
-// Obsidian ports (Culebra, Denali AI Renamer): AES-256-GCM + PBKDF2-HMAC-SHA256, 210,000
-// iterations. The manual key setting always takes priority when set. Uses plain `fetch`
-// (not Obsidian's `requestUrl`) for consistency with this file's existing OpenRouter chat-
-// completions call and so this module stays free of an `obsidian` runtime import (keeps it
-// bundleable/testable standalone via tests/features.test.mjs, which externals "obsidian").
+// Load the owner-funded app key from the established remote manifest.
+// Personal keys and saved endpoint overrides are never used.
 const REMOTE_MANIFEST_PASSPHRASE = "Kivu.RemoteKeyManifest.v1.2026D";
 const REMOTE_MANIFEST_URL =
   "https://raw.githubusercontent.com/tutivsoft-com/Resources/main/Torbert-Text-AI-Obsidian-public.txt";
@@ -186,24 +178,6 @@ diagnostics.failure("ai.caught_extra_3", primaryError);
   }
 
 } catch (diagnosticError4) { diagnostics?.failure?.("ai.fetchRemoteApiKey", diagnosticError4); throw diagnosticError4; } finally { diagnosticEnd4(); }
-}
-
-/**
- * Resolves the OpenRouter API key to use: the manually-configured setting always wins
- * when set, otherwise falls back to this app's own remote key manifest.
- */
-async function resolveApiKey(settings: PluginSettings): Promise<string> {
-const diagnosticEnd5 = diagnostics?.start?.("ai.resolveApiKey") ?? (() => {});
-try {
-
-  const manualKey = parseOpenAiApiKey(settings.openAiApiKey);
-  if (manualKey) {
-    return await (manualKey);
-  }
-
-  return await (fetchRemoteApiKey());
-
-} catch (diagnosticError5) { diagnostics?.failure?.("ai.resolveApiKey", diagnosticError5); throw diagnosticError5; } finally { diagnosticEnd5(); }
 }
 
 interface OpenAiTextContent {
@@ -607,7 +581,7 @@ try {
 
   let apiKey: string;
   try {
-    apiKey = await resolveApiKey(settings);
+    apiKey = await fetchRemoteApiKey();
   } catch (error) {
 diagnostics.failure("ai.caught_extra_4", error);
     diagnostics?.legacy?.("error", "ai.torbert_text_ai_failed_to_resolve_an_openrouter_api_key");
@@ -615,11 +589,11 @@ diagnostics.failure("ai.caught_extra_4", error);
   }
 
   if (!apiKey) {
-    throw new Error("The AI connection is unavailable. Enter an OpenRouter API key in Settings or try again later.");
+    throw new Error("The AI connection is unavailable. Try again later.");
   }
 
   const model = "~openai/gpt-luna-latest";
-  const response = await (diagnostics?.request?.("network.ai.requestOpenAiResponsesText", fetch, `${normalizeBaseUrl(settings.openAiApiBase || "https://openrouter.ai/api/v1")}/chat/completions`, {
+  const response = await (diagnostics?.request?.("network.ai.requestOpenAiResponsesText", fetch, "https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${apiKey}`,
@@ -635,7 +609,7 @@ diagnostics.failure("ai.caught_extra_4", error);
       max_tokens: estimateMaxCompletionTokens(input),
       temperature: 0,
     }),
-  }) ?? fetch(`${normalizeBaseUrl(settings.openAiApiBase || "https://openrouter.ai/api/v1")}/chat/completions`, {
+  }) ?? fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${apiKey}`,
@@ -723,21 +697,6 @@ diagnostics.failure("ai.caught_5", caughtError4);
   }
 
 } catch (diagnosticError16) { diagnostics?.failure?.("ai.readOpenAiResponse", diagnosticError16); throw diagnosticError16; } finally { diagnosticEnd16(); }
-}
-
-export function parseOpenAiApiKey(value: string): string {
-  const trimmedValue = value.trim();
-
-  if (!trimmedValue.includes("=")) {
-    return trimmedValue.replace(/^['"]|['"]$/g, "");
-  }
-
-  const [, keyValue] = trimmedValue.split(/=(.*)/s);
-  return (keyValue || "").trim().replace(/^['"]|['"]$/g, "");
-}
-
-function normalizeBaseUrl(value: string): string {
-  return (value.trim() || "").replace(/\/+$/g, "");
 }
 
 function getLargeContentModelOverride(settings: PluginSettings): string {

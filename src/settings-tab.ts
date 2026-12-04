@@ -143,6 +143,7 @@ return diagnostics.guard("settings-tab.control_5", async () => {
 const diagnosticEnd42 = diagnostics?.start?.("control.refresh_balance.onClick") ?? (() => {});
 try {
 
+          if (!this.plugin.settings.billingAccountLinked) { new Notice("Connect your account in plugin settings before refreshing balance."); return; }
           button.setDisabled(true);
           button.setButtonText("Refreshing...");
           try { await syncPurchasedCharactersFromConstance(this.plugin, true); this.renderCreditsSummary(); }
@@ -161,7 +162,7 @@ diagnosticStage18();
     // Sync on open so the summary reflects a purchase made since last time
     // Obsidian was open, without requiring a manual refresh click.
     const diagnosticStage19 = diagnostics?.start?.("settings.render.stage_8") ?? (() => {});
-void diagnostics.guard("settings-tab.background_8", () => (syncPurchasedCharactersFromConstance(this.plugin).then(() => this.renderCreditsSummary()).catch((rejectedError1) => {
+if (this.plugin.settings.billingAccountLinked) void diagnostics.guard("settings-tab.background_8", () => (syncPurchasedCharactersFromConstance(this.plugin).then(() => this.renderCreditsSummary()).catch((rejectedError1) => {
 diagnostics.failure("settings-tab.rejected_2", rejectedError1);})));
 diagnosticStage19();
 
@@ -284,30 +285,7 @@ new Setting(containerEl).setName("Provider").setHeading();
 diagnosticStage30();
 
 
-    const diagnosticStage31 = diagnostics?.start?.("settings.render.openrouter_api_key") ?? (() => {});
-new Setting(containerEl)
-      .setName("OpenRouter API key")
-      .setDesc("Optional. Enter your OpenRouter API key, or leave blank to use the included AI connection.")
-      .addText((text) => {
-        text.inputEl.type = "password";
-        text.inputEl.autocomplete = "off";
-        return text.setPlaceholder("sk-...")
-        .setValue(this.plugin.settings.openAiApiKey)
-        .onChange(async (value) => {
-return diagnostics.guard("settings-tab.control_13", async () => {
-const diagnosticEnd47 = diagnostics?.start?.("control.openrouter_api_key.onChange") ?? (() => {});
-try {
-
-          this.plugin.settings.openAiApiKey = value;
-          await this.plugin.saveSettings();
-
-} catch (diagnosticError47) { diagnostics?.failure?.("control.openrouter_api_key.onChange", diagnosticError47); throw diagnosticError47; } finally { diagnosticEnd47(); }
-
-});
-});
-      });
-diagnosticStage31();
-
+    new Setting(containerEl).setName("AI connection").setDesc("The AI connection is included and uses OpenRouter.");
 
     const diagnosticStage32 = diagnostics?.start?.("settings.render.ai_model") ?? (() => {});
 new Setting(containerEl).setName("AI model").setDesc("The AI model is selected automatically.");

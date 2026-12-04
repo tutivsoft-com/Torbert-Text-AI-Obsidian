@@ -22,8 +22,6 @@ export interface PluginSettings {
   showContextMenuSubmenu: boolean;
   enableLogging: boolean;
   enableTracking: boolean;
-  openAiApiKey: string;
-  openAiApiBase: string;
   openAiModel: string;
   largeContentOpenAiModel: string;
   highlightKeywords: string;
