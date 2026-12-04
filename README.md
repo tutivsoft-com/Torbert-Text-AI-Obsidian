@@ -2,9 +2,9 @@
 
 Apply the existing text transformations and AI writing commands to selected text or notes.
 
-## Preparing version 5.8.94
+## Release 5.8.94
 
-Uses the owner-funded OpenRouter connection for all AI actions and improves error reporting. Local build and tests passed. Community publication is pending.
+Uses the owner-funded OpenRouter connection for all AI actions and improves error reporting. Local build and tests passed. [Published on GitHub](https://github.com/tutivsoft-com/Torbert-Text-AI-Obsidian/releases/tag/5.8.94) and confirmed in Obsidian Community on 4 December 2026.
 
 ## Use
 
